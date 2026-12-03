@@ -35,7 +35,25 @@ cd ..
     "$CROSS_PREFIX-objdump" --source --demangle --disassemble --reloc --wide \
         "$FW_DIR/lowlevel_fw.elf" > "$FW_DIR/lowlevel_fw.lst"
 
-    dd if=/dev/zero of="$FW_DIR/fw.bin" bs=1M count=32
-    dd if="$FW_DIR/lowlevel_fw.bin" of="$FW_DIR/fw.bin" \
+    # Build OpenSBI
+    mkdir -p "$SHELL_FOLDER/output/opensbi"
+
+    make -C "$SHELL_FOLDER/opensbi-0.9" \
+        CROSS_COMPILE="$CROSS_PREFIX-" \
+        PLATFORM=quard_star
+
+    cp "$SHELL_FOLDER/opensbi-0.9/build/platform/quard_star/firmware/fw_jump.bin" \
+        "$SHELL_FOLDER/output/opensbi/fw_jump.bin"
+
+    # Package the Flash image
+    mkdir -p "$SHELL_FOLDER/output/fw"
+    FLASH_IMAGE="$SHELL_FOLDER/output/fw/fw.bin"
+
+    dd if=/dev/zero of="$FLASH_IMAGE" bs=1M count=32
+
+    dd if="$FW_DIR/lowlevel_fw.bin" of="$FLASH_IMAGE" \
         bs=1K seek=0 conv=notrunc
+
+    dd if="$SHELL_FOLDER/output/opensbi/fw_jump.bin" of="$FLASH_IMAGE" \
+        bs=1K seek=2048 conv=notrunc
 )
