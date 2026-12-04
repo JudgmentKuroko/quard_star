@@ -45,6 +45,11 @@ cd ..
     cp "$SHELL_FOLDER/opensbi-0.9/build/platform/quard_star/firmware/fw_jump.bin" \
         "$SHELL_FOLDER/output/opensbi/fw_jump.bin"
 
+    # 将硬件描述编译成 OpenSBI 可读取的二进制设备树
+    dtc -I dts -O dtb \
+        -o "$SHELL_FOLDER/output/opensbi/quard_star_sbi.dtb" \
+        "$SHELL_FOLDER/dts/quard_star_sbi.dts"
+    
     # Package the Flash image
     mkdir -p "$SHELL_FOLDER/output/fw"
     FLASH_IMAGE="$SHELL_FOLDER/output/fw/fw.bin"
@@ -53,6 +58,10 @@ cd ..
 
     dd if="$FW_DIR/lowlevel_fw.bin" of="$FLASH_IMAGE" \
         bs=1K seek=0 conv=notrunc
+    
+    # 设备树放在镜像偏移 512 KiB，对应 Flash 地址 0x20080000
+    dd if="$SHELL_FOLDER/output/opensbi/quard_star_sbi.dtb" \
+        of="$FLASH_IMAGE" bs=1K seek=512 conv=notrunc
 
     dd if="$SHELL_FOLDER/output/opensbi/fw_jump.bin" of="$FLASH_IMAGE" \
         bs=1K seek=2048 conv=notrunc

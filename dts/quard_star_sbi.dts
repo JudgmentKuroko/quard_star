@@ -1,0 +1,289 @@
+/dts-v1/;
+
+/ {
+    /* 子节点的地址和长度，各使用两个 32 位单元表示 */
+    #address-cells = <2>;
+    #size-cells = <2>;
+
+    compatible = "riscv-quard-star";
+    model = "riscv-quard-star,qemu";
+
+    chosen {
+        /* 指定控制台输出到前面定义的 UART0 */
+        stdout-path = "/soc/uart0@10000000";
+    };
+
+    memory@80000000 {
+        device_type = "memory";
+
+        /* 起始地址 0x80000000，容量 0x40000000，即 1 GiB */
+        reg = <0x0 0x80000000 0x0 0x40000000>;
+    };
+
+    cpus {
+        /* CPU 的 reg 表示 hart ID，只需要一个单元，没有长度字段 */
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        /* 定时器计数频率为 10 MHz，与 QEMU 的 CLINT 配置一致 */
+        timebase-frequency = <10000000>;
+
+        cpu0: cpu@0 {
+            phandle = <0xf>;
+            device_type = "cpu";
+            reg = <0>;
+            status = "okay";
+            compatible = "riscv";
+            riscv,isa = "rv64imafdcsu";
+            mmu-type = "riscv,sv48";
+
+            /* 该 hart 接收中断的接口，后面由 PLIC 和 CLINT 引用 */
+                cpu0_intc: interrupt-controller {
+                /* 中断描述只需要中断号，不带设备地址 */
+                #address-cells = <0>;
+                #interrupt-cells = <1>;
+                interrupt-controller;
+                compatible = "riscv,cpu-intc";
+                phandle = <0x10>;
+            };
+        };
+
+        cpu1: cpu@1 {
+            phandle = <0xd>;
+            device_type = "cpu";
+            reg = <1>;             /* 对应硬件 hart ID 1 */
+            status = "okay";
+            compatible = "riscv";
+            riscv,isa = "rv64imafdcsu";
+            mmu-type = "riscv,sv48";
+
+            cpu1_intc: interrupt-controller {
+                /* 中断描述只需要中断号，不带设备地址 */
+                #address-cells = <0>;
+                #interrupt-cells = <1>;
+                interrupt-controller;
+                compatible = "riscv,cpu-intc";
+                phandle = <0xe>;    /* 每个中断控制器使用独立的引用编号 */
+            };
+        };
+        cpu2: cpu@2 {
+            phandle = <0xb>;
+            device_type = "cpu";
+            reg = <2>;             /* 对应硬件 hart ID 2 */
+            status = "okay";
+            compatible = "riscv";
+            riscv,isa = "rv64imafdcsu";
+            mmu-type = "riscv,sv48";
+
+            cpu2_intc: interrupt-controller {
+                /* 中断描述只需要中断号，不带设备地址 */
+                #address-cells = <0>;
+                #interrupt-cells = <1>;
+                interrupt-controller;
+                compatible = "riscv,cpu-intc";
+                phandle = <0xc>;    /* 每个中断控制器使用独立的引用编号 */
+            };
+        };
+        cpu3: cpu@3 {
+            phandle = <0x9>;
+            device_type = "cpu";
+            reg = <3>;             /* 对应硬件 hart ID 3 */
+            status = "okay";
+            compatible = "riscv";
+            riscv,isa = "rv64imafdcsu";
+            mmu-type = "riscv,sv48";
+
+            cpu3_intc: interrupt-controller {
+                /* 中断描述只需要中断号，不带设备地址 */
+                #address-cells = <0>;
+                #interrupt-cells = <1>;
+                interrupt-controller;
+                compatible = "riscv,cpu-intc";
+                phandle = <0xa>;    /* 每个中断控制器使用独立的引用编号 */
+            };
+        };
+        cpu4: cpu@4 {
+            phandle = <0x7>;
+            device_type = "cpu";
+            reg = <4>;             /* 对应硬件 hart ID 4 */
+            status = "okay";
+            compatible = "riscv";
+            riscv,isa = "rv64imafdcsu";
+            mmu-type = "riscv,sv48";
+
+            cpu4_intc: interrupt-controller {
+                /* 中断描述只需要中断号，不带设备地址 */
+                #address-cells = <0>;
+                #interrupt-cells = <1>;
+                interrupt-controller;
+                compatible = "riscv,cpu-intc";
+                phandle = <0x8>;    /* 每个中断控制器使用独立的引用编号 */
+            };
+        };
+        cpu5: cpu@5 {
+            phandle = <0x5>;
+            device_type = "cpu";
+            reg = <5>;             /* 对应硬件 hart ID 5 */
+            status = "okay";
+            compatible = "riscv";
+            riscv,isa = "rv64imafdcsu";
+            mmu-type = "riscv,sv48";
+
+            cpu5_intc: interrupt-controller {
+                /* 中断描述只需要中断号，不带设备地址 */
+                #address-cells = <0>;
+                #interrupt-cells = <1>;
+                interrupt-controller;
+                compatible = "riscv,cpu-intc";
+                phandle = <0x6>;    /* 每个中断控制器使用独立的引用编号 */
+            };
+        };
+        cpu6: cpu@6 {
+            phandle = <0x3>;
+            device_type = "cpu";
+            reg = <6>;             /* 对应硬件 hart ID 6 */
+            status = "okay";
+            compatible = "riscv";
+            riscv,isa = "rv64imafdcsu";
+            mmu-type = "riscv,sv48";
+
+            cpu6_intc: interrupt-controller {
+                /* 中断描述只需要中断号，不带设备地址 */
+                #address-cells = <0>;
+                #interrupt-cells = <1>;
+                interrupt-controller;
+                compatible = "riscv,cpu-intc";
+                phandle = <0x4>;    /* 每个中断控制器使用独立的引用编号 */
+            };
+        };
+        cpu7: cpu@7 {
+            phandle = <0x1>;
+            device_type = "cpu";
+            reg = <7>;             /* 对应硬件 hart ID 7 */
+            status = "okay";
+            compatible = "riscv";
+            riscv,isa = "rv64imafdcsu";
+            mmu-type = "riscv,sv48";
+
+            cpu7_intc: interrupt-controller {
+                /* 中断描述只需要中断号，不带设备地址 */
+                #address-cells = <0>;
+                #interrupt-cells = <1>;
+                interrupt-controller;
+                compatible = "riscv,cpu-intc";
+                phandle = <0x2>;    /* 每个中断控制器使用独立的引用编号 */
+            };
+        };
+        cpu-map {
+            /* 按教程，将八个核心描述为同一个核心簇 */
+            cluster0 {
+                core0 {
+                    cpu = <0xf>;  /* 引用 cpu0 的 phandle */
+                };
+                core1 {
+                    cpu = <0xd>;
+                };
+                core2 {
+                    cpu = <0xb>;
+                };
+                core3 {
+                    cpu = <0x9>;
+                };
+                core4 {
+                    cpu = <0x7>;
+                };
+                core5 {
+                    cpu = <0x5>;
+                };
+                core6 {
+                    cpu = <0x3>;
+                };
+                core7 {
+                    cpu = <0x1>;
+                };
+            };
+        };
+    };
+    soc {
+        #address-cells = <2>;
+        #size-cells = <2>;
+        compatible = "simple-bus";
+
+        /* 子节点地址直接对应父地址空间，不做地址偏移转换 */
+        ranges;
+
+        uart0: uart0@10000000 {
+            compatible = "ns16550a";
+
+            /* UART0 寄存器区域：起点 0x10000000，声明长度 0x100 */
+            reg = <0x0 0x10000000 0x0 0x100>;
+            clock-frequency = <0x384000>;
+
+            /* 接到 PLIC 的第 10 号中断源 */
+            interrupt-parent = <0x11>;
+            interrupts = <10>;
+        };
+        uart1: uart1@10001000 {
+            compatible = "ns16550a";
+            reg = <0x0 0x10001000 0x0 0x100>;
+            clock-frequency = <0x384000>;
+
+            /* UART1 实际连接 PLIC 第 11 号中断源 */
+            interrupt-parent = <0x11>;
+            interrupts = <11>;
+        };
+
+        uart2: uart2@10002000 {
+            compatible = "ns16550a";
+            reg = <0x0 0x10002000 0x0 0x100>;
+            clock-frequency = <0x384000>;
+
+            /* UART2 实际连接 PLIC 第 12 号中断源 */
+            interrupt-parent = <0x11>;
+            interrupts = <12>;
+        };
+        plic@c000000 {
+            /* 对应三个串口 interrupt-parent 中引用的编号 */
+            phandle = <0x11>;
+            compatible = "riscv,plic0";
+            interrupt-controller;
+            #interrupt-cells = <1>;
+            #address-cells = <0>;
+
+            reg = <0x0 0x0c000000 0x0 0x210000>;
+            riscv,ndev = <0x35>;
+
+            /* 每行对应一个 hart：机器模式外部中断 11、监管模式外部中断 9 */
+                        /* 用标签明确引用每个 hart 的中断控制器 */
+            interrupts-extended = <
+                &cpu0_intc 11  &cpu0_intc 9
+                &cpu1_intc 11  &cpu1_intc 9
+                &cpu2_intc 11  &cpu2_intc 9
+                &cpu3_intc 11  &cpu3_intc 9
+                &cpu4_intc 11  &cpu4_intc 9
+                &cpu5_intc 11  &cpu5_intc 9
+                &cpu6_intc 11  &cpu6_intc 9
+                &cpu7_intc 11  &cpu7_intc 9
+            >;
+        };
+        clint@2000000 {
+            compatible = "riscv,clint0";
+
+            /* CLINT 寄存器起点 0x02000000，区域大小 64 KiB */
+            reg = <0x0 0x02000000 0x0 0x10000>;
+
+            /* 每行对应一个 hart：机器模式软件中断 3、定时器中断 7 */
+            interrupts-extended = <
+                &cpu0_intc 3  &cpu0_intc 7
+                &cpu1_intc 3  &cpu1_intc 7
+                &cpu2_intc 3  &cpu2_intc 7
+                &cpu3_intc 3  &cpu3_intc 7
+                &cpu4_intc 3  &cpu4_intc 7
+                &cpu5_intc 3  &cpu5_intc 7
+                &cpu6_intc 3  &cpu6_intc 7
+                &cpu7_intc 3  &cpu7_intc 7
+            >;
+        };
+    };
+
+};
