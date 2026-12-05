@@ -50,6 +50,29 @@ cd ..
         -o "$SHELL_FOLDER/output/opensbi/quard_star_sbi.dtb" \
         "$SHELL_FOLDER/dts/quard_star_sbi.dts"
     
+    # 编译trusted_domain
+    mkdir -p "$SHELL_FOLDER/output/trusted_domain"
+
+    "$CROSS_PREFIX-gcc" -x assembler-with-cpp \
+        -c "$SHELL_FOLDER/trusted_domain/startup.s" \
+        -o "$SHELL_FOLDER/output/trusted_domain/startup.o"
+
+    "$CROSS_PREFIX-gcc" -nostdlib -static \
+        -T "$SHELL_FOLDER/trusted_domain/link.lds" \
+        -Wl,--build-id=none \
+        -Wl,-Map="$SHELL_FOLDER/output/trusted_domain/trusted_fw.map" \
+        -Wl,--gc-sections \
+        "$SHELL_FOLDER/output/trusted_domain/startup.o" \
+        -o "$SHELL_FOLDER/output/trusted_domain/trusted_fw.elf"
+
+    "$CROSS_PREFIX-objcopy" -O binary -S \
+        "$SHELL_FOLDER/output/trusted_domain/trusted_fw.elf" \
+        "$SHELL_FOLDER/output/trusted_domain/trusted_fw.bin"
+
+    "$CROSS_PREFIX-objdump" --source --demangle --disassemble --reloc --wide \
+        "$SHELL_FOLDER/output/trusted_domain/trusted_fw.elf" \
+        > "$SHELL_FOLDER/output/trusted_domain/trusted_fw.lst"
+
     # Package the Flash image
     mkdir -p "$SHELL_FOLDER/output/fw"
     FLASH_IMAGE="$SHELL_FOLDER/output/fw/fw.bin"
@@ -65,4 +88,6 @@ cd ..
 
     dd if="$SHELL_FOLDER/output/opensbi/fw_jump.bin" of="$FLASH_IMAGE" \
         bs=1K seek=2048 conv=notrunc
+    dd if="$SHELL_FOLDER/output/trusted_domain/trusted_fw.bin" \
+        of="$FLASH_IMAGE" bs=1K seek=4096 conv=notrunc
 )

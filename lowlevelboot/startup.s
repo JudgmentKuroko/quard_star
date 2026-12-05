@@ -62,7 +62,17 @@ _core0:
 
     load_data a0, a1, a2
 
-    /* 先完成固件和 DTB 写入，再发布就绪通知 */
+    //load trusted_fw.bin
+    //[0x20400000:0x20800000] --> [0xb0000000:0xb0400000]
+    li      a0, 0x204
+    slli    a0, a0, 20      //a0 = 0x20400000
+    li      a1, 0xb00
+    slli    a1, a1, 20      //a1 = 0xb0000000
+    li      a2, 0xb04
+    slli    a2, a2, 20      //a2 = 0xb0400000
+    load_data a0,a1,a2
+
+    /* 先完成三段内容写入，再发布就绪通知 */
     fence rw, w
     li   t0, 0x8000
     li   t1, 1
