@@ -73,6 +73,32 @@ cd ..
         "$SHELL_FOLDER/output/trusted_domain/trusted_fw.elf" \
         > "$SHELL_FOLDER/output/trusted_domain/trusted_fw.lst"
 
+    # 编译uboot
+    mkdir -p "$SHELL_FOLDER/output/uboot"
+
+    make -C "$SHELL_FOLDER/u-boot-2021.07" \
+        CROSS_COMPILE="$CROSS_PREFIX-" \
+        qemu-riscv64_smode_defconfig
+
+    make -C "$SHELL_FOLDER/u-boot-2021.07" \
+        CROSS_COMPILE="$CROSS_PREFIX-" -j16
+
+    cp "$SHELL_FOLDER/u-boot-2021.07/u-boot" \
+        "$SHELL_FOLDER/output/uboot/u-boot.elf"
+    cp "$SHELL_FOLDER/u-boot-2021.07/u-boot.map" \
+        "$SHELL_FOLDER/output/uboot/u-boot.map"
+    cp "$SHELL_FOLDER/u-boot-2021.07/u-boot.bin" \
+        "$SHELL_FOLDER/output/uboot/u-boot.bin"
+
+    "$CROSS_PREFIX-objdump" --source --demangle --disassemble --reloc --wide \
+        "$SHELL_FOLDER/output/uboot/u-boot.elf" \
+        > "$SHELL_FOLDER/output/uboot/u-boot.lst"
+
+    # 生成uboot.dtb
+    dtc -I dts -O dtb \
+        -o "$SHELL_FOLDER/output/uboot/quard_star_uboot.dtb" \
+        "$SHELL_FOLDER/dts/quard_star_uboot.dts"
+
     # Package the Flash image
     mkdir -p "$SHELL_FOLDER/output/fw"
     FLASH_IMAGE="$SHELL_FOLDER/output/fw/fw.bin"
@@ -86,8 +112,14 @@ cd ..
     dd if="$SHELL_FOLDER/output/opensbi/quard_star_sbi.dtb" \
         of="$FLASH_IMAGE" bs=1K seek=512 conv=notrunc
 
+    dd if="$SHELL_FOLDER/output/uboot/quard_star_uboot.dtb" \
+        of="$FLASH_IMAGE" bs=1K seek=1024 conv=notrunc
+
     dd if="$SHELL_FOLDER/output/opensbi/fw_jump.bin" of="$FLASH_IMAGE" \
         bs=1K seek=2048 conv=notrunc
     dd if="$SHELL_FOLDER/output/trusted_domain/trusted_fw.bin" \
         of="$FLASH_IMAGE" bs=1K seek=4096 conv=notrunc
+
+    dd if="$SHELL_FOLDER/output/uboot/u-boot.bin" \
+        of="$FLASH_IMAGE" bs=1K seek=8192 conv=notrunc
 )
