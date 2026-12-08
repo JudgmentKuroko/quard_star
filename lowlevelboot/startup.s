@@ -33,63 +33,62 @@ _loop:
 
 _core0:
 
-    /* 源地址：Flash 基址 + 2 MiB，即 OpenSBI 的存放位置 */
-    li   a0, 0x202
-    slli a0, a0, 20              /* a0 = 0x20200000 */
+    //load opensbi_fw.bin
+    //[0x20200000:0x20280000] --> [0xBFF80000:0xC0000000]
+    li      a0, 0x202
+    slli    a0, a0, 20
 
-    /* 目标地址：OpenSBI 链接时指定的 DRAM 地址 */
-    li   a1, 0x800
-    slli a1, a1, 20              /* a1 = 0x80000000 */
+    li      a1, 0xbff
+    slli    a1, a1, 20
+    li      a2, 0x800
+    slli    a2, a2, 8
+    add     a1, a1, a2
+    add     a2, a1, a2
 
-    /* 结束地址不包含在复制范围内，本次复制 2 MiB */
-    li   a2, 0x802
-    slli a2, a2, 20              /* a2 = 0x80200000 */
+    load_data a0,a1,a2
 
-    load_data a0, a1, a2
+    //load qemu_sbi.dtb
+    //[0x20080000:0x20100000] --> [0xBFF00000:0xBFF80000]
+    li      a0, 0x2008
+    slli    a0, a0, 16
 
+    li      a1, 0xbff
+    slli    a1, a1, 20
+    li      a2, 0x800
+    slli    a2, a2, 8
+    add     a2, a1, a2
 
-    /* 源地址：Flash 基址 + 512 KiB，即 DTB 的存放位置 */
-    li   a0, 0x2008
-    slli a0, a0, 16              /* a0 = 0x20080000 */
-
-    /* 目标地址：后续通过 a1 告诉 OpenSBI 去哪里读取设备树 */
-    li   a1, 0x822
-    slli a1, a1, 20              /* a1 = 0x82200000 */
-
-    /* 复制整个 512 KiB 预留区域，结束地址不包含在内 */
-    li   a2, 0x8228
-    slli a2, a2, 16              /* a2 = 0x82280000 */
-
-    load_data a0, a1, a2
+    load_data a0,a1,a2
 
     //load trusted_fw.bin
-    //[0x20400000:0x20800000] --> [0xb0000000:0xb0400000]
+    //[0x20400000:0x20800000] --> [0xBF800000:0xBFC00000]
     li      a0, 0x204
-    slli    a0, a0, 20      //a0 = 0x20400000
-    li      a1, 0xb00
-    slli    a1, a1, 20      //a1 = 0xb0000000
-    li      a2, 0xb04
-    slli    a2, a2, 20      //a2 = 0xb0400000
+    slli    a0, a0, 20
+    li      a1, 0xbf8
+    slli    a1, a1, 20
+    li      a2, 0xbfc
+    slli    a2, a2, 20
     load_data a0,a1,a2
 
     //load qemu_uboot.dtb
-    //[0x20100000:0x20180000] --> [0x82000000:0x82080000]
+    //[0x20100000:0x20180000] --> [0xB0000000:0xB0080000]
     li      a0, 0x201
-    slli    a0, a0, 20       //a0 = 0x20100000
-    li      a1, 0x820
-    slli    a1, a1, 20       //a1 = 0x82000000
-    li      a2, 0x8208
-    slli    a2, a2, 16       //a2 = 0x82080000
+    slli    a0, a0, 20
+    li      a1, 0xb00
+    slli    a1, a1, 20
+    li      a2, 0x800
+    slli    a2, a2, 8
+    add     a2, a1, a2
     load_data a0,a1,a2
 
     //load u-boot.bin
-    //[0x20800000:0x20C00000] --> [0x80200000:0x80600000]
+    //[0x20800000:0x20C00000] --> [0xB0200000:0xB0600000]
     li      a0, 0x208
-    slli    a0, a0, 20      //a0 = 0x20800000
-    li      a1, 0x802
-    slli    a1, a1, 20      //a1 = 0x80200000
-    li      a2, 0x806
-    slli    a2, a2, 20      //a2 = 0x80600000
+    slli    a0, a0, 20
+    li      a1, 0xb02
+    slli    a1, a1, 20
+    li      a2, 0xb06
+    slli    a2, a2, 20
     load_data a0,a1,a2
 
     /* 先完成五段内容写入，再发布就绪通知 */
@@ -102,12 +101,14 @@ _enter_opensbi:
     /* 各 hart 分别准备自己的编号和共同的设备树地址 */
     csrr a0, mhartid
 
-    li   a1, 0x822
-    slli a1, a1, 20              /* a1：DTB 起始地址 0x82200000 */
+    li   a1, 0xbff
+    slli a1, a1, 20              /* a1：DTB 起始地址 0xbff00000 */
 
     /* 确保本 hart 后续取指能看到刚写入内存的程序 */
     fence.i
 
     li   t0, 0x800
-    slli t0, t0, 20              /* OpenSBI 入口 0x80000000 */
+    slli t0, t0, 8
+    add  t0, a1, t0              /* OpenSBI 入口 0xbff80000 */
     jr   t0
+    

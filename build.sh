@@ -78,7 +78,7 @@ cd ..
 
     make -C "$SHELL_FOLDER/u-boot-2021.07" \
         CROSS_COMPILE="$CROSS_PREFIX-" \
-        qemu-riscv64_smode_defconfig
+        qemu-quard-star_defconfig
 
     make -C "$SHELL_FOLDER/u-boot-2021.07" \
         CROSS_COMPILE="$CROSS_PREFIX-" -j16
