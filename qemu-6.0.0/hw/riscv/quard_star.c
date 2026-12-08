@@ -8,6 +8,7 @@
 #include "hw/sysbus.h"
 #include "hw/qdev-properties.h"
 #include "hw/char/serial.h"
+#include "hw/nvram/fw_cfg.h"
 #include "target/riscv/cpu.h"
 #include "hw/riscv/riscv_hart.h"
 #include "hw/riscv/quard_star.h"
@@ -29,6 +30,8 @@ static const MemMapEntry virt_memmap[] = {
     [QUARD_STAR_UART0] = { 0x10000000,         0x100 },
     [QUARD_STAR_UART1] = { 0x10001000,         0x100 },
     [QUARD_STAR_UART2] = { 0x10002000,         0x100 },
+    [QUARD_STAR_VIRTIO] = { 0x10100000, 0x1000 }, //Eight consecutive groups
+    [QUARD_STAR_FW_CFG] = { 0x10108000, 0x18 },
     [QUARD_STAR_FLASH] = { 0x20000000,     0x2000000 },
     [QUARD_STAR_DRAM]  = { 0x80000000,           0x0 },
 };
@@ -140,7 +143,7 @@ static void quard_star_machine_init(MachineState *machine)
     int j;
     char *plic_hart_config;
     size_t plic_hart_config_len;
-    DeviceState *mmio_plic = NULL;
+    DeviceState *mmio_plic = NULL, *virtio_plic = NULL;
 
     if (QUARD_STAR_SOCKETS_MAX < riscv_socket_count(machine)) {
         error_report("number of sockets/nodes should be less than %d",
@@ -236,6 +239,10 @@ static void quard_star_machine_init(MachineState *machine)
 
         if (i == 0) {
             mmio_plic = s->plic[i];
+            virtio_plic = s->plic[i];
+        }
+        if (i == 1) {
+            virtio_plic = s->plic[i];
         }
         
     }
@@ -281,12 +288,30 @@ static void quard_star_machine_init(MachineState *machine)
     serial_mm_init(system_memory, memmap[QUARD_STAR_UART2].base,
         0, qdev_get_gpio_in(DEVICE(mmio_plic), QUARD_STAR_UART2_IRQ), 399193,
     serial_hd(2), DEVICE_LITTLE_ENDIAN);
-        s->flash = quard_star_flash_create(
+
+    for (i = 0; i < QUARD_STAR_COUNT; i++) {
+        sysbus_create_simple("virtio-mmio",
+            memmap[QUARD_STAR_VIRTIO].base +
+                i * memmap[QUARD_STAR_VIRTIO].size,
+            qdev_get_gpio_in(DEVICE(virtio_plic), QUARD_STAR_IRQ + i));
+    }
+
+    s->fw_cfg = fw_cfg_init_mem_wide(
+        memmap[QUARD_STAR_FW_CFG].base + 8,
+        memmap[QUARD_STAR_FW_CFG].base,
+        8,
+        memmap[QUARD_STAR_FW_CFG].base + 16,
+        &address_space_memory);
+    fw_cfg_add_i16(s->fw_cfg, FW_CFG_NB_CPUS,
+                  (uint16_t)machine->smp.cpus);
+    rom_set_fw(s->fw_cfg);
+
+    s->flash = quard_star_flash_create(
         s, "quard-star.flash0", "pflash0");
     pflash_cfi01_legacy_drive(s->flash,
                               drive_get(IF_PFLASH, 0, 0));
     quard_star_flash_map(
-        s->flash,
+    s->flash,
         memmap[QUARD_STAR_FLASH].base,
         memmap[QUARD_STAR_FLASH].size,
         system_memory);

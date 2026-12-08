@@ -117,9 +117,20 @@ cd ..
 
     dd if="$SHELL_FOLDER/output/opensbi/fw_jump.bin" of="$FLASH_IMAGE" \
         bs=1K seek=2048 conv=notrunc
+    
     dd if="$SHELL_FOLDER/output/trusted_domain/trusted_fw.bin" \
         of="$FLASH_IMAGE" bs=1K seek=4096 conv=notrunc
 
     dd if="$SHELL_FOLDER/output/uboot/u-boot.bin" \
         of="$FLASH_IMAGE" bs=1K seek=8192 conv=notrunc
+
+    # 合成文件系统映像
+    mkdir -p "$SHELL_FOLDER/output/rootfs"
+
+    if [ ! -f "$SHELL_FOLDER/output/rootfs/rootfs.img" ]; then
+        dd if=/dev/zero \
+            of="$SHELL_FOLDER/output/rootfs/rootfs.img" \
+            bs=1M count=32
+    fi
+
 )
