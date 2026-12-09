@@ -1,10 +1,15 @@
-SHELL_FOLDER=$(cd "$(dirname "$0")";pwd)
+#!/bin/bash
+set -e
 
-cd qemu-6.0.0
-if [ ! -d "$SHELL_FOLDER/output/qemu" ]; then  
+SHELL_FOLDER=$(cd "$(dirname "$0")";pwd)
+JOBS=${JOBS:-4}
+cd "$SHELL_FOLDER"
+
+cd qemu-8.0.0
+if [ ! -f "$SHELL_FOLDER/qemu-8.0.0/build/build.ninja" ]; then
 ./configure --prefix=$SHELL_FOLDER/output/qemu  --target-list=riscv64-softmmu --enable-gtk  --enable-virtfs --disable-gio
 fi  
-make -j16
+make -j"$JOBS"
 make install
 cd ..
 # Build low-level firmware
@@ -38,11 +43,11 @@ cd ..
     # Build OpenSBI
     mkdir -p "$SHELL_FOLDER/output/opensbi"
 
-    make -C "$SHELL_FOLDER/opensbi-0.9" \
+    make -C "$SHELL_FOLDER/opensbi-1.2" \
         CROSS_COMPILE="$CROSS_PREFIX-" \
         PLATFORM=quard_star
 
-    cp "$SHELL_FOLDER/opensbi-0.9/build/platform/quard_star/firmware/fw_jump.bin" \
+    cp "$SHELL_FOLDER/opensbi-1.2/build/platform/quard_star/firmware/fw_jump.bin" \
         "$SHELL_FOLDER/output/opensbi/fw_jump.bin"
 
     # 将硬件描述编译成 OpenSBI 可读取的二进制设备树
@@ -76,28 +81,41 @@ cd ..
     # 编译uboot
     mkdir -p "$SHELL_FOLDER/output/uboot"
 
-    make -C "$SHELL_FOLDER/u-boot-2021.07" \
+    # 生成uboot.dtb
+    dtc -I dts -O dtb \
+        -o "$SHELL_FOLDER/output/uboot/quard_star_uboot.dtb" \
+        "$SHELL_FOLDER/dts/quard_star_uboot.dts"
+
+    make -C "$SHELL_FOLDER/u-boot-2023.04" \
         CROSS_COMPILE="$CROSS_PREFIX-" \
         qemu-quard-star_defconfig
 
-    make -C "$SHELL_FOLDER/u-boot-2021.07" \
-        CROSS_COMPILE="$CROSS_PREFIX-" -j16
+    make -C "$SHELL_FOLDER/u-boot-2023.04" \
+        CROSS_COMPILE="$CROSS_PREFIX-" \
+        EXT_DTB="$SHELL_FOLDER/output/uboot/quard_star_uboot.dtb" -j"$JOBS"
 
-    cp "$SHELL_FOLDER/u-boot-2021.07/u-boot" \
+    cp "$SHELL_FOLDER/u-boot-2023.04/u-boot" \
         "$SHELL_FOLDER/output/uboot/u-boot.elf"
-    cp "$SHELL_FOLDER/u-boot-2021.07/u-boot.map" \
+    cp "$SHELL_FOLDER/u-boot-2023.04/u-boot.map" \
         "$SHELL_FOLDER/output/uboot/u-boot.map"
-    cp "$SHELL_FOLDER/u-boot-2021.07/u-boot.bin" \
+    cp "$SHELL_FOLDER/u-boot-2023.04/u-boot.bin" \
         "$SHELL_FOLDER/output/uboot/u-boot.bin"
 
     "$CROSS_PREFIX-objdump" --source --demangle --disassemble --reloc --wide \
         "$SHELL_FOLDER/output/uboot/u-boot.elf" \
         > "$SHELL_FOLDER/output/uboot/u-boot.lst"
 
-    # 生成uboot.dtb
-    dtc -I dts -O dtb \
-        -o "$SHELL_FOLDER/output/uboot/quard_star_uboot.dtb" \
-        "$SHELL_FOLDER/dts/quard_star_uboot.dts"
+    # 编译linux kernel（仅准备内核，不代替后续根文件系统练习）
+    mkdir -p "$SHELL_FOLDER/output/linux_kernel"
+    if [ ! -f "$SHELL_FOLDER/linux-6.1.11/.config" ]; then
+        make -C "$SHELL_FOLDER/linux-6.1.11" ARCH=riscv \
+            CROSS_COMPILE="$CROSS_PREFIX-" defconfig
+    fi
+    make -C "$SHELL_FOLDER/linux-6.1.11" ARCH=riscv \
+        CROSS_COMPILE="$CROSS_PREFIX-" \
+        -j"$JOBS" Image
+    cp "$SHELL_FOLDER/linux-6.1.11/arch/riscv/boot/Image" \
+        "$SHELL_FOLDER/output/linux_kernel/Image"
 
     # Package the Flash image
     mkdir -p "$SHELL_FOLDER/output/fw"
@@ -124,13 +142,26 @@ cd ..
     dd if="$SHELL_FOLDER/output/uboot/u-boot.bin" \
         of="$FLASH_IMAGE" bs=1K seek=8192 conv=notrunc
 
-    # 合成文件系统映像
-    mkdir -p "$SHELL_FOLDER/output/rootfs"
+    # 编译测试init进程
+    mkdir -p "$SHELL_FOLDER/output/init"
+    "$CROSS_PREFIX-gcc" -Wall -Wextra -static -pthread \
+        "$SHELL_FOLDER/init/main.c" \
+        -o "$SHELL_FOLDER/output/init/init"
 
-    if [ ! -f "$SHELL_FOLDER/output/rootfs/rootfs.img" ]; then
-        dd if=/dev/zero \
-            of="$SHELL_FOLDER/output/rootfs/rootfs.img" \
-            bs=1M count=32
-    fi
+    # 合成文件系统映像
+    mkdir -p "$SHELL_FOLDER/output/rootfs/bootfs" \
+        "$SHELL_FOLDER/output/rootfs/rootfs/sbin" \
+        "$SHELL_FOLDER/output/rootfs/rootfs/dev"
+    cp "$SHELL_FOLDER/output/linux_kernel/Image" \
+        "$SHELL_FOLDER/output/rootfs/bootfs/Image"
+    cp "$SHELL_FOLDER/output/uboot/quard_star_uboot.dtb" \
+        "$SHELL_FOLDER/output/rootfs/bootfs/quard_star.dtb"
+    "$SHELL_FOLDER/u-boot-2023.04/tools/mkimage" \
+        -A riscv -O linux -T script -C none -a 0 -e 0 \
+        -n "Distro Boot Script" \
+        -d "$SHELL_FOLDER/dts/quard_star_uboot.cmd" \
+        "$SHELL_FOLDER/output/rootfs/bootfs/boot.scr"
+    install -m 755 "$SHELL_FOLDER/output/init/init" \
+        "$SHELL_FOLDER/output/rootfs/rootfs/sbin/init"
 
 )
