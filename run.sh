@@ -13,7 +13,7 @@ mkdir -p "$SHELL_FOLDER/output/log"
     -drive "if=none,file=$SHELL_FOLDER/output/rootfs/rootfs.img,format=raw,id=hd0" \
     -device virtio-blk-device,drive=hd0 \
     -fw_cfg "name=opt/qemu_cmdline,string=qemu_vc=$DEFAULT_VC" \
-    -chardev "vc,id=uart0,width=1280,height=720,logfile=$SHELL_FOLDER/output/log/ch11-uart0.log" \
+    -chardev "vc,id=uart0,width=1280,height=720,logfile=$SHELL_FOLDER/output/log/ch12-uart0.log" \
     --serial chardev:uart0 \
     --serial vc:$DEFAULT_VC \
     --serial vc:$DEFAULT_VC \

@@ -48,8 +48,10 @@ ROOT_MOUNTED=1
 
 cp "$ROOTFS_DIR/bootfs/Image" "$ROOTFS_DIR/bootfs/quard_star.dtb" \
     "$ROOTFS_DIR/bootfs/boot.scr" "$ROOTFS_DIR/target/bootfs/"
-mkdir -p "$ROOTFS_DIR/target/rootfs/sbin" "$ROOTFS_DIR/target/rootfs/dev"
-install -o root -g root -m 755 "$ROOTFS_DIR/rootfs/sbin/init" \
-    "$ROOTFS_DIR/target/rootfs/sbin/init"
+cp -a --remove-destination "$ROOTFS_DIR/rootfs/." \
+    "$ROOTFS_DIR/target/rootfs/"
+chown -hR root:root "$ROOTFS_DIR/target/rootfs/bin" \
+    "$ROOTFS_DIR/target/rootfs/sbin" \
+    "$ROOTFS_DIR/target/rootfs/usr"
 sync
 echo "Boot files and init have been copied to the image."

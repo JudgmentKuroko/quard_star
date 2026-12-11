@@ -142,11 +142,14 @@ cd ..
     dd if="$SHELL_FOLDER/output/uboot/u-boot.bin" \
         of="$FLASH_IMAGE" bs=1K seek=8192 conv=notrunc
 
-    # 编译测试init进程
-    mkdir -p "$SHELL_FOLDER/output/init"
-    "$CROSS_PREFIX-gcc" -Wall -Wextra -static -pthread \
-        "$SHELL_FOLDER/init/main.c" \
-        -o "$SHELL_FOLDER/output/init/init"
+    # 编译busybox-1.33.2
+    mkdir -p "$SHELL_FOLDER/output/busybox"
+    make -C "$SHELL_FOLDER/busybox-1.33.2" \
+        ARCH=riscv CROSS_COMPILE="$CROSS_PREFIX-" quard_star_defconfig
+    make -C "$SHELL_FOLDER/busybox-1.33.2" \
+        ARCH=riscv CROSS_COMPILE="$CROSS_PREFIX-" -j"$JOBS"
+    make -C "$SHELL_FOLDER/busybox-1.33.2" \
+        ARCH=riscv CROSS_COMPILE="$CROSS_PREFIX-" install
 
     # 合成文件系统映像
     mkdir -p "$SHELL_FOLDER/output/rootfs/bootfs" \
@@ -161,7 +164,7 @@ cd ..
         -n "Distro Boot Script" \
         -d "$SHELL_FOLDER/dts/quard_star_uboot.cmd" \
         "$SHELL_FOLDER/output/rootfs/bootfs/boot.scr"
-    install -m 755 "$SHELL_FOLDER/output/init/init" \
-        "$SHELL_FOLDER/output/rootfs/rootfs/sbin/init"
+    cp -a --remove-destination "$SHELL_FOLDER/output/busybox/." \
+        "$SHELL_FOLDER/output/rootfs/rootfs/"
 
 )
