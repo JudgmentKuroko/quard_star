@@ -50,8 +50,8 @@ cp "$ROOTFS_DIR/bootfs/Image" "$ROOTFS_DIR/bootfs/quard_star.dtb" \
     "$ROOTFS_DIR/bootfs/boot.scr" "$ROOTFS_DIR/target/bootfs/"
 cp -a --remove-destination "$ROOTFS_DIR/rootfs/." \
     "$ROOTFS_DIR/target/rootfs/"
-chown -hR root:root "$ROOTFS_DIR/target/rootfs/bin" \
-    "$ROOTFS_DIR/target/rootfs/sbin" \
-    "$ROOTFS_DIR/target/rootfs/usr"
+
+chown -hR root:root "$ROOTFS_DIR/target/rootfs"
+
 sync
 echo "Boot files and init have been copied to the image."

@@ -167,4 +167,12 @@ cd ..
     cp -a --remove-destination "$SHELL_FOLDER/output/busybox/." \
         "$SHELL_FOLDER/output/rootfs/rootfs/"
 
+    cp -a --remove-destination "$SHELL_FOLDER/target_root_script/." \
+        "$SHELL_FOLDER/output/rootfs/rootfs/"
+
+    mkdir -p "$SHELL_FOLDER/output/rootfs/rootfs/proc" \
+        "$SHELL_FOLDER/output/rootfs/rootfs/sys" \
+        "$SHELL_FOLDER/output/rootfs/rootfs/dev" \
+        "$SHELL_FOLDER/output/rootfs/rootfs/tmp"
+
 )
