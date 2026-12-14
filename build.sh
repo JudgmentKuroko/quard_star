@@ -18,6 +18,7 @@ cd ..
     cd "$SHELL_FOLDER"
 
     CROSS_PREFIX=/opt/riscv64--glibc--bleeding-edge-2020.08-1/bin/riscv64-linux
+    SYSROOT=$("${CROSS_PREFIX}-gcc" -print-sysroot)
     FW_DIR="$SHELL_FOLDER/output/lowlevelboot"
 
     mkdir -p "$FW_DIR"
@@ -166,6 +167,19 @@ cd ..
         "$SHELL_FOLDER/output/rootfs/bootfs/boot.scr"
     cp -a --remove-destination "$SHELL_FOLDER/output/busybox/." \
         "$SHELL_FOLDER/output/rootfs/rootfs/"
+
+    # 复制动态链接库和工具
+    mkdir -p "$SHELL_FOLDER/output/rootfs/rootfs/lib" \
+        "$SHELL_FOLDER/output/rootfs/rootfs/usr/bin"
+
+    cp -a --remove-destination "$SYSROOT/lib/." \
+        "$SHELL_FOLDER/output/rootfs/rootfs/lib/"
+
+    cp -a --remove-destination "$SYSROOT/usr/bin/." \
+        "$SHELL_FOLDER/output/rootfs/rootfs/usr/bin/"
+
+    ln -sfn lib "$SHELL_FOLDER/output/rootfs/rootfs/lib64"
+
 
     cp -a --remove-destination "$SHELL_FOLDER/target_root_script/." \
         "$SHELL_FOLDER/output/rootfs/rootfs/"
