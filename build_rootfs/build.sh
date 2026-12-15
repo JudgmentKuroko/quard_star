@@ -53,5 +53,11 @@ cp -a --remove-destination "$ROOTFS_DIR/rootfs/." \
 
 chown -hR root:root "$ROOTFS_DIR/target/rootfs"
 
+chown -hR 1000:1000 "$ROOTFS_DIR/target/rootfs/home/xiaoming"
+chmod 700 "$ROOTFS_DIR/target/rootfs/home/root"
+chmod 755 "$ROOTFS_DIR/target/rootfs/home/xiaoming"
+chmod 600 "$ROOTFS_DIR/target/rootfs/etc/shadow"
+chmod 644 "$ROOTFS_DIR/target/rootfs/etc/busybox.conf"
+
 sync
 echo "Boot files and init have been copied to the image."
