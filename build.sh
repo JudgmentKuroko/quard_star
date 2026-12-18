@@ -110,7 +110,7 @@ cd ..
     mkdir -p "$SHELL_FOLDER/output/linux_kernel"
     if [ ! -f "$SHELL_FOLDER/linux-6.1.11/.config" ]; then
         make -C "$SHELL_FOLDER/linux-6.1.11" ARCH=riscv \
-            CROSS_COMPILE="$CROSS_PREFIX-" defconfig
+            CROSS_COMPILE="$CROSS_PREFIX-" quard_star_defconfig
     fi
     make -C "$SHELL_FOLDER/linux-6.1.11" ARCH=riscv \
         CROSS_COMPILE="$CROSS_PREFIX-" \

@@ -11,9 +11,11 @@ mkdir -p "$SHELL_FOLDER/output/log"
     -smp 8 \
     -drive "if=pflash,bus=0,unit=0,format=raw,file=$SHELL_FOLDER/output/fw/fw.bin" \
     -drive "if=none,file=$SHELL_FOLDER/output/rootfs/rootfs.img,format=raw,id=hd0" \
+    -global virtio-mmio.force-legacy=false \
     -device virtio-blk-device,drive=hd0 \
+    -device virtio-gpu-device,id=video0,xres=1280,yres=720 \
     -fw_cfg "name=opt/qemu_cmdline,string=qemu_vc=$DEFAULT_VC" \
-    -chardev "vc,id=uart0,width=1280,height=720,logfile=$SHELL_FOLDER/output/log/ch15-uart0.log" \
+    -chardev "vc,id=uart0,width=1280,height=720,logfile=$SHELL_FOLDER/output/log/ch16-uart0.log" \
     --serial chardev:uart0 \
     --serial vc:$DEFAULT_VC \
     --serial vc:$DEFAULT_VC \
