@@ -12,6 +12,9 @@ echo QEMU-QUARD-STAR > /proc/sys/kernel/hostname
 dmesg -n 1
 chmod 666 /dev/null
 
+# Start boot logo
+/usr/bin/bootlogo > /tmp/bootlogo.log 2>&1 &
+
 echo "---------------------------------------------"
 echo " Welcome debugging on Qemu Quard Star board! "
 echo "---------------------------------------------"

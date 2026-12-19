@@ -180,7 +180,60 @@ cd ..
 
     ln -sfn lib "$SHELL_FOLDER/output/rootfs/rootfs/lib64"
 
+    # 下载并校验 libdrm
+    DRM_DIR="$SHELL_FOLDER/output/libdrm"
+    DRM_VERSION=2.4.115
+    DRM_NAME="libdrm-$DRM_VERSION"
+    DRM_ARCHIVE="$DRM_NAME.tar.xz"
+    DRM_SHA256="554cfbfe0542bddb391b4e3e05bfbbfc3e282b955bd56218d21c0616481f65eb"
 
+    mkdir -p "$DRM_DIR"
+
+    if [ ! -f "$DRM_DIR/$DRM_ARCHIVE" ]; then
+        curl -fL "https://dri.freedesktop.org/libdrm/$DRM_ARCHIVE" \
+            -o "$DRM_DIR/$DRM_ARCHIVE.part"
+        mv "$DRM_DIR/$DRM_ARCHIVE.part" "$DRM_DIR/$DRM_ARCHIVE"
+    fi
+
+    echo "$DRM_SHA256  $DRM_DIR/$DRM_ARCHIVE" | sha256sum -c -
+
+    if [ ! -d "$DRM_DIR/$DRM_NAME" ]; then
+        tar -xf "$DRM_DIR/$DRM_ARCHIVE" -C "$DRM_DIR"
+    fi
+    # 交叉编译 libdrm
+    if [ ! -f "$DRM_DIR/build/build.ninja" ]; then
+        python3 "$SHELL_FOLDER/qemu-8.0.0/meson/meson.py" setup \
+            "$DRM_DIR/build" \
+            "$DRM_DIR/$DRM_NAME" \
+            --cross-file "$SHELL_FOLDER/build_rootfs/riscv64.ini" \
+            --prefix=/usr \
+            --libdir=lib \
+            --buildtype=release \
+            --default-library=shared \
+            -Dauto_features=disabled \
+            -Dtests=false
+    fi
+
+    ninja -C "$DRM_DIR/build" -j"$JOBS"
+
+    DESTDIR="$DRM_DIR/staging" \
+        ninja -C "$DRM_DIR/build" install
+    # 编译 bootlogo
+    make -C "$SHELL_FOLDER/target_user_app/bootlogo" \
+        CROSS_COMPILE="$CROSS_PREFIX-" \
+        -j"$JOBS"
+
+    # 安装 libdrm 运行库
+    cp -a --remove-destination \
+        "$DRM_DIR/staging/usr/lib/libdrm.so.2" \
+        "$DRM_DIR/staging/usr/lib/libdrm.so.2.4.0" \
+        "$SHELL_FOLDER/output/rootfs/rootfs/lib/"
+
+    # 安装 bootlogo
+    install -m 755 \
+        "$SHELL_FOLDER/output/bootlogo/bootlogo" \
+        "$SHELL_FOLDER/output/rootfs/rootfs/usr/bin/bootlogo"
+  
     cp -a --remove-destination "$SHELL_FOLDER/target_root_script/." \
         "$SHELL_FOLDER/output/rootfs/rootfs/"
 
