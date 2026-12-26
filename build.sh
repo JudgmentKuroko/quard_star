@@ -234,6 +234,8 @@ cd ..
         "$SHELL_FOLDER/output/bootlogo/bootlogo" \
         "$SHELL_FOLDER/output/rootfs/rootfs/usr/bin/bootlogo"
   
+    CROSS_PREFIX="$CROSS_PREFIX" JOBS="$JOBS" bash "$SHELL_FOLDER/target_root_app/build.sh"
+
     cp -a --remove-destination "$SHELL_FOLDER/target_root_script/." \
         "$SHELL_FOLDER/output/rootfs/rootfs/"
 

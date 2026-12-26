@@ -7,6 +7,8 @@ export PATH LD_LIBRARY_PATH
 /sbin/mdev -s
 /bin/mount -a
 
+mount -t 9p -o trans=virtio,version=9p2000.L hostshare /mnt/
+
 echo QEMU-QUARD-STAR > /proc/sys/kernel/hostname
 
 dmesg -n 1
