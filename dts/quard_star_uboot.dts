@@ -297,6 +297,33 @@
             interrupts = <11>;
         };
 
+        reboot {
+            value = <0x7777>;
+            offset = <0x0>;
+            regmap = <0x12>;
+            compatible = "syscon-reboot";
+        };
+
+        poweroff {
+            value = <0x5555>;
+            offset = <0x0>;
+            regmap = <0x12>;
+            compatible = "syscon-poweroff";
+        };
+
+        test@100000 {
+            phandle = <0x12>;
+            reg = <0x0 0x100000 0x0 0x1000>;
+            compatible = "sifive,test1", "sifive,test0", "syscon";
+        };
+
+        rtc@10003000 {
+            interrupts = <13>;
+            interrupt-parent = <0x11>;
+            reg = <0x0 0x10003000 0x0 0x1000>;
+            compatible = "google,goldfish-rtc";
+        };
+
         plic@c000000 {
             /* 对应三个串口 interrupt-parent 中引用的编号 */
             phandle = <0x11>;

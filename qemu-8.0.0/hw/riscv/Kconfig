@@ -87,6 +87,8 @@ config SPIKE
 
 config QUARD_STAR
     bool
+    select GOLDFISH_RTC
+    select SIFIVE_TEST
     select RISCV_NUMA
     select SERIAL
     select RISCV_ACLINT
