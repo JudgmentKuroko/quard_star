@@ -18,7 +18,7 @@ mkdir -p "$SHELL_FOLDER/output/log" "$SHARE_DIR" || exit 1
     -fsdev "local,id=fsdev0,path=$SHARE_DIR,security_model=mapped-xattr" \
     -device virtio-9p-device,id=fs0,fsdev=fsdev0,mount_tag=hostshare \
     -fw_cfg "name=opt/qemu_cmdline,string=qemu_vc=$DEFAULT_VC" \
-    -chardev "vc,id=uart0,width=1280,height=720,logfile=$SHELL_FOLDER/output/log/ch18-uart0.log" \
+    -chardev "vc,id=uart0,width=1280,height=720,logfile=$SHELL_FOLDER/output/log/ch19-uart0.log" \
     --serial chardev:uart0 \
     --serial vc:$DEFAULT_VC \
     --serial vc:$DEFAULT_VC \

@@ -53,3 +53,15 @@ ln -sfn ../usr/local/lib/libncurses.so.6 "$DEST/lib/libncurses.so.6"
 install -m 755 "$WORK/bash-staging/usr/bin/bash" "$DEST/bin/bash"
 install -m 755 "$WORK/make-staging/usr/bin/make" "$DEST/usr/bin/make"
 install -m 755 "$DEST/usr/bin/make" "$WORK/share/make"
+
+CROSS_PREFIX="$CROSS_PREFIX" JOBS="$JOBS" bash "$ROOT/target_root_app/build_sudo.sh"
+
+# 安装screenFetch
+screenfetch="$ROOT/output/ch19/screenfetch-dev"
+if [ ! -f "$screenfetch" ]; then
+    curl -fL --max-time 120 https://raw.githubusercontent.com/KittyKatt/screenFetch/v3.9.1/screenfetch-dev -o "$screenfetch.part"
+    mv "$screenfetch.part" "$screenfetch"
+fi
+echo "8bcdefc6643656de647b02e9caaac5611ac4ba98dc3ad68629a51ef457b4e7e4  $screenfetch" | sha256sum -c -
+install -m 755 "$screenfetch" "$DEST/usr/bin/screenfetch"
+install -m 755 "$screenfetch" "$WORK/share/screenfetch"

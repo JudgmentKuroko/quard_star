@@ -7,6 +7,11 @@ export PATH LD_LIBRARY_PATH
 /sbin/mdev -s
 /bin/mount -a
 
+mkdir -p /dev/pts
+mount -t devpts devpts /dev/pts
+mount -t tmpfs tmpfs /run
+mkdir -p /run/sudo
+
 mount -t 9p -o trans=virtio,version=9p2000.L hostshare /mnt/
 
 echo QEMU-QUARD-STAR > /proc/sys/kernel/hostname

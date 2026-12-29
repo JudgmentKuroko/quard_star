@@ -15,7 +15,8 @@ fi
 
 for file in "$IMAGE" "$ROOTFS_DIR/bootfs/Image" \
     "$ROOTFS_DIR/bootfs/quard_star.dtb" "$ROOTFS_DIR/bootfs/boot.scr" \
-    "$ROOTFS_DIR/rootfs/sbin/init"; do
+    "$ROOTFS_DIR/rootfs/sbin/init" "$ROOTFS_DIR/rootfs/usr/bin/sudo" \
+    "$ROOTFS_DIR/rootfs/etc/sudoers"; do
     test -f "$file"
 done
 
@@ -58,6 +59,8 @@ chmod 700 "$ROOTFS_DIR/target/rootfs/home/root"
 chmod 755 "$ROOTFS_DIR/target/rootfs/home/xiaoming"
 chmod 600 "$ROOTFS_DIR/target/rootfs/etc/shadow"
 chmod 644 "$ROOTFS_DIR/target/rootfs/etc/busybox.conf"
+chmod 440 "$ROOTFS_DIR/target/rootfs/etc/sudoers"
+chmod 4755 "$ROOTFS_DIR/target/rootfs/usr/bin/sudo"
 
 sync
 echo "Boot files and init have been copied to the image."
